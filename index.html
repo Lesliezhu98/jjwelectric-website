@@ -2724,7 +2724,13 @@
         ];
 
         // ===== Language Data =====
-        let currentLang = 'en';
+        let currentLang = (function () {
+            try { return localStorage.getItem('jjw_lang') === 'zh' ? 'zh' : 'en'; } catch (e) { return 'en'; }
+        })();
+        function updateLangLabel() {
+            var sw = document.querySelector('.lang-switch');
+            if (sw) sw.textContent = currentLang === 'zh' ? '中文 / EN' : 'EN / 中文';
+        }
 
         const translations = {
             en: {
@@ -3080,9 +3086,12 @@
         // ===== Language Switch =====
         function toggleLang() {
             currentLang = currentLang === 'en' ? 'zh' : 'en';
+            try { localStorage.setItem('jjw_lang', currentLang); } catch (e) {}
+            document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
             applyTranslations();
             renderProducts();
             renderNews();
+            updateLangLabel();
         }
 
         function applyTranslations() {
@@ -3120,10 +3129,11 @@
 
         // ===== Init =====
         document.addEventListener('DOMContentLoaded', function() {
-            currentLang = 'en';
             renderProducts();
             renderNews();
             applyTranslations();
+            updateLangLabel();
+            document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
         });
     
         // ===== Back to Top Button =====
